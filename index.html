@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Mayor Carta de Amor - Alain Miguel</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0a0a1f;
+      color: white;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px 10px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin: 10px 0 5px;
+      text-align: center;
+    }
+    .subtitle {
+      opacity: 0.85;
+      margin-bottom: 15px;
+    }
+    .heart-container {
+      width: 100%;
+      max-width: 620px;
+      height: 520px;
+      background: #111122;
+      border: 2px solid #333355;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      margin: 15px 0 25px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 12px;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+    .value {
+      color: #ff69b4;
+      font-weight: bold;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ff1493;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mi mayor carta de amor ❤️</h1>
+  <p class="subtitle">De Alain Miguel</p>
+
+  <div class="heart-container">
+    <canvas id="heartCanvas" width="620" height="520"></canvas>
+  </div>
+
+  <div class="controls">
+    <label>M (Intensidad del amor) <span id="mValue" class="value">64.6</span></label>
+    <input type="range" id="sliderM" min="20" max="100" value="64.6" step="0.1">
+
+    <label style="margin-top:20px;">Número de onda <span id="waveValue" class="value">0.8</span></label>
+    <input type="range" id="sliderWave" min="0" max="6" value="0.8" step="0.1">
+  </div>
+
+  <p style="margin-top:25px; opacity:0.8; text-align:center;">
+    Aprovechando que estamos en el mes del amor...
+  </p>
+
+  <script>
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const sliderM = document.getElementById('sliderM');
+    const sliderWave = document.getElementById('sliderWave');
+    const mValue = document.getElementById('mValue');
+    const waveValue = document.getElementById('waveValue');
+
+    function drawHeart(m, waveFreq) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Fondo grid como la imagen original
+      ctx.strokeStyle = 'rgba(80, 80, 120, 0.4)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 30) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2 - 40;
+      const scale = 11.5;
+
+      // Líneas mucho más densas
+      for (let x = -32; x <= 32; x += 0.18) {
+        let y = 0;
+        const t = x * 0.16;
+
+        // Ecuación del corazón
+        y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+
+        // Onda adicional
+        y += waveFreq * 4 * Math.sin(18 * t);
+
+        const heightFactor = m / 45 + 0.65;
+
+        const xPixel = centerX + x * scale * 1.75;
+        const yTop = centerY - y * scale * heightFactor * 0.92;
+        const yBottom = centerY + 125;
+
+        // Color degradado rosa fuerte
+        const grad = ctx.createLinearGradient(xPixel, yTop, xPixel, yBottom);
+        grad.addColorStop(0, '#ff1493');
+        grad.addColorStop(0.5, '#ff69b4');
+        grad.addColorStop(1, '#ff99cc');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(xPixel, yTop);
+        ctx.lineTo(xPixel, yBottom);
+        ctx.stroke();
+      }
+    }
+
+    function update() {
+      const m = parseFloat(sliderM.value);
+      const wave = parseFloat(sliderWave.value);
+      mValue.textContent = m.toFixed(1);
+      waveValue.textContent = wave.toFixed(1);
+      drawHeart(m, wave);
+    }
+
+    sliderM.addEventListener('input', update);
+    sliderWave.addEventListener('input', update);
+    update(); // dibujo inicial
+  </script>
+</body>
+</html>
